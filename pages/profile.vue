@@ -219,7 +219,7 @@ const { t } = useTranslations();
             <div class="modal__price" v-if="user?.pricing?.meetingHourPrice">
                 <div class="modal__price-hourly">
                     <p>${{ user.pricing.meetingHourPrice }}</p>
-                    <span>{{ t("profile.hourlyRate") }}</span>
+                    <span>{{ t("profile.hourly-rate") }}</span>
                 </div>
             </div>
         </div>
@@ -457,7 +457,7 @@ const { t } = useTranslations();
                     </a-form-item>
 
                     <a-form-item
-                        :label="t('profile.hourlyRate')"
+                        :label="t('profile.hourly-rate')"
                         name="meetingHourPrice"
                     >
                         <a-input-number

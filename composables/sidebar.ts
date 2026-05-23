@@ -25,7 +25,7 @@ interface SidebarData {
 
 export const useSidebar = () => {
   const API_BASE = useApiBase();
-  const { accessToken } = useAuth();
+  const { accessToken, handleAuthError } = useAuth();
 
   const fetchSidebarData = async (): Promise<SidebarData | null> => {
     try {
@@ -40,6 +40,7 @@ export const useSidebar = () => {
 
       return data;
     } catch (error: any) {
+      handleAuthError(error);
       console.error("Failed to fetch sidebar data:", error);
       return null;
     }

@@ -50,6 +50,11 @@ interface AuthResponse {
 let refreshPromise: Promise<boolean> | null = null;
 let isFetchingUser = false;
 
+const authErrorStatuses = new Set([401, 403]);
+
+const getErrorStatus = (error: any) =>
+  error?.statusCode || error?.status || error?.response?.status;
+
 export const useAuth = () => {
   const userDataCookie = useCookie<User | null>("user_data", {
     maxAge: 60 * 60 * 24 * 7,
@@ -69,14 +74,39 @@ export const useAuth = () => {
 
   const API_BASE = useApiBase();
 
-  const logout = () => {
+  const clearAuthState = () => {
     accessToken.value = null;
     refreshToken.value = null;
     user.value = null;
     userDataCookie.value = null;
     refreshPromise = null;
 
+    if (import.meta.client) {
+      [
+        "access_token",
+        "refresh_token",
+        "user_data",
+        "token",
+        "user",
+      ].forEach((key) => localStorage.removeItem(key));
+    }
+  };
+
+  const logout = () => {
+    clearAuthState();
+
     return navigateTo("/auth/login");
+  };
+
+  const handleAuthError = (error: any) => {
+    const status = getErrorStatus(error);
+
+    if (!authErrorStatuses.has(status)) {
+      return false;
+    }
+
+    logout();
+    return true;
   };
 
   const login = async (
@@ -221,12 +251,7 @@ export const useAuth = () => {
       user.value = data as User;
       userDataCookie.value = data as User;
     } catch (error: any) {
-      if (error.statusCode === 401 || error.status === 401) {
-        const refreshed = await refresh();
-        if (!refreshed) {
-          logout();
-        }
-      }
+      handleAuthError(error);
     } finally {
       isFetchingUser = false;
     }
@@ -261,6 +286,7 @@ export const useAuth = () => {
 
       return { success: true };
     } catch (error: any) {
+      handleAuthError(error);
       console.error("Composable error:", error);
       return {
         success: false,
@@ -284,6 +310,10 @@ export const useAuth = () => {
       });
 
       if (!response.ok) {
+        if (authErrorStatuses.has(response.status)) {
+          logout();
+        }
+
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 
@@ -310,6 +340,7 @@ export const useAuth = () => {
 
       return { success: true };
     } catch (error: any) {
+      handleAuthError(error);
       console.error("Image upload error:", error);
       return {
         success: false,
@@ -337,6 +368,7 @@ export const useAuth = () => {
 
       return { success: true };
     } catch (error: any) {
+      handleAuthError(error);
       return {
         success: false,
         error: error.data?.message || "About update error",
@@ -378,5 +410,7 @@ export const useAuth = () => {
     updateAbout,
     resetPassword,
     logout,
+    clearAuthState,
+    handleAuthError,
   };
 };

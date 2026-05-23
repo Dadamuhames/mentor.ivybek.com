@@ -43,7 +43,7 @@ interface UpcomingMeetingsResponse {
 
 export const useMeetings = () => {
   const API_BASE = useApiBase();
-  const { accessToken } = useAuth();
+  const { accessToken, handleAuthError } = useAuth();
 
   const fetchMeetingsByDate = async (
     date: string
@@ -63,6 +63,7 @@ export const useMeetings = () => {
 
       return data;
     } catch (error: any) {
+      handleAuthError(error);
       console.error("Failed to fetch meetings by date:", error);
       return null;
     }
@@ -89,6 +90,7 @@ export const useMeetings = () => {
 
       return true;
     } catch (error: any) {
+      handleAuthError(error);
       console.error("Failed to assign meeting link:", error);
       throw new Error(error.data?.message || "Failed to assign meeting link");
     }
@@ -108,6 +110,7 @@ export const useMeetings = () => {
 
         return data;
       } catch (error: any) {
+        handleAuthError(error);
         console.error("Failed to fetch upcoming meetings:", error);
         return null;
       }
