@@ -8,6 +8,7 @@ import {
   getToday,
   formatMonthYear,
   getDayName,
+  isPastDateTime,
   isPastDay,
 } from "@/utils/calendar";
 import { message } from "ant-design-vue";
@@ -103,24 +104,17 @@ const isHourSelected = (hour: number) => {
 };
 
 const isHourDisabled = (hour: number) => {
-  if (!selectedDay.value) return false;
-  const dateKey = selectedDay.value.dateString;
-  const assignedHours = assignedTimeSlots.value[dateKey] || [];
+  const isPastHour =
+    !!selectedDay.value &&
+    isPastDateTime(selectedDay.value.dateString, `${hour}:00`);
 
-  const formattedHour = hour.toString().padStart(2, "0");
+  if (isPastHour) return true;
 
-  const isAssigned = assignedHours.some((time: string) => {
-    const timeHour = time.split(":")[0];
-    return timeHour === formattedHour;
-  });
-
-  const isInMeeting = meetings.value.some((meeting: any) => {
+  return meetings.value.some((meeting: any) => {
     const fromHour = parseInt(meeting.timeFrom.split(":")[0]);
     const toHour = parseInt(meeting.timeTo.split(":")[0]);
     return hour >= fromHour && hour < toHour;
   });
-
-  return isAssigned || isInMeeting;
 };
 
 const handleSubmit = async () => {

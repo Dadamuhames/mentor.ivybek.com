@@ -82,6 +82,7 @@ interface AssignmentsResponse {
 
 export const useStudents = () => {
   const API_BASE = useApiBase();
+  const { handleAuthError } = useAuth();
 
   const fetchStudents = async (search?: string): Promise<Student[]> => {
     try {
@@ -102,7 +103,8 @@ export const useStudents = () => {
       const students = data?.content || [];
 
       return students;
-    } catch (error) {
+    } catch (error: any) {
+      handleAuthError(error);
       console.error("Failed to fetch students:", error);
       return [];
     }
@@ -119,7 +121,8 @@ export const useStudents = () => {
       });
 
       return data;
-    } catch (error) {
+    } catch (error: any) {
+      handleAuthError(error);
       console.error("Failed to fetch student:", error);
       return null;
     }
@@ -139,7 +142,8 @@ export const useStudents = () => {
       });
 
       return data;
-    } catch (error) {
+    } catch (error: any) {
+      handleAuthError(error);
       console.error("Failed to assign task:", error);
       throw error;
     }
@@ -161,7 +165,8 @@ export const useStudents = () => {
       );
 
       return data?.content || [];
-    } catch (error) {
+    } catch (error: any) {
+      handleAuthError(error);
       console.error("Failed to fetch student assignments:", error);
       return [];
     }
@@ -183,7 +188,8 @@ export const useStudents = () => {
       );
 
       return data;
-    } catch (error) {
+    } catch (error: any) {
+      handleAuthError(error);
       console.error("Failed to fetch assignment:", error);
       return null;
     }
@@ -208,7 +214,8 @@ export const useStudents = () => {
       );
 
       return data;
-    } catch (error) {
+    } catch (error: any) {
+      handleAuthError(error);
       console.error("Failed to grade assignment:", error);
       throw error;
     }

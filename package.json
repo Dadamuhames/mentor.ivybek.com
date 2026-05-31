@@ -13,9 +13,16 @@
     "@nuxt/fonts": "^0.11.4",
     "@nuxt/image": "^1.11.0",
     "ant-design-vue": "^3.2.20",
-    "nuxt": "^3.19.3",
+    "nuxt": "3.20.2",
     "vue": "^3.5.22",
     "vue-router": "^4.5.1"
+  },
+  "overrides": {
+    "@nuxt/cli": "3.31.1",
+    "@nuxt/kit": "3.20.2",
+    "@nuxt/nitro-server": "3.20.2",
+    "@nuxt/schema": "3.20.2",
+    "@nuxt/vite-builder": "3.20.2"
   },
   "devDependencies": {
     "nuxt-icon": "^1.0.0-beta.7"

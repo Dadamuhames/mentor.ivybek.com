@@ -16,7 +16,7 @@ interface SendFeedbackPayload {
 }
 
 export const useEssay = () => {
-  const { accessToken } = useAuth();
+  const { accessToken, handleAuthError } = useAuth();
   const API_BASE = useApiBase();
 
   const fetchEssays = async (page = 0, size = 10) => {
@@ -38,6 +38,7 @@ export const useEssay = () => {
 
       return { success: true, data };
     } catch (error: any) {
+      handleAuthError(error);
       return {
         success: false,
         error: error.data?.message || "Error loading essays",
@@ -61,6 +62,7 @@ export const useEssay = () => {
       );
       return { success: true, data };
     } catch (error: any) {
+      handleAuthError(error);
       return {
         success: false,
         error: error.data?.message || "Error fetching essay",
@@ -88,6 +90,7 @@ export const useEssay = () => {
 
       return { success: true, data };
     } catch (error: any) {
+      handleAuthError(error);
       return {
         success: false,
         error: error.data?.message || "Error sending feedback",

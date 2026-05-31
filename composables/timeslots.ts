@@ -14,7 +14,7 @@ interface TimeSlotsByDate {
 
 export const useTimeSlots = () => {
   const API_BASE = useApiBase();
-  const { accessToken } = useAuth();
+  const { accessToken, handleAuthError } = useAuth();
 
   const fetchTimeSlotsByDate = async (
     date: string
@@ -40,6 +40,7 @@ export const useTimeSlots = () => {
 
       return {};
     } catch (error: any) {
+      handleAuthError(error);
       console.error("Failed to fetch timeslots by date:", error);
       return {};
     }
@@ -68,6 +69,7 @@ export const useTimeSlots = () => {
 
       return true;
     } catch (error: any) {
+      handleAuthError(error);
       const errorMessage =
         error?.data?.message || error?.message || "Failed to assign time slots";
       throw new Error(errorMessage);

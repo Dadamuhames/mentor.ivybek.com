@@ -1,30 +1,23 @@
 let isRefreshing = false;
 
 export default defineNuxtPlugin(() => {
-  const { logout, refresh } = useAuth();
+  const { handleAuthError } = useAuth();
 
-  $fetch.create({
+  const apiFetch = $fetch.create({
     async onResponseError({ response }) {
-      if (response.status === 401) {
-        if (isRefreshing) {
-          return;
-        }
-
-        try {
-          isRefreshing = true;
-          const refreshed = await refresh();
-
-          if (!refreshed) {
-            logout();
-          } else {
-            console.log("Token refreshed after 401");
-          }
-        } catch (error) {
-          logout();
-        } finally {
-          isRefreshing = false;
-        }
+      if (isRefreshing) {
+        return;
       }
+
+      isRefreshing = true;
+      handleAuthError({ status: response.status });
+      isRefreshing = false;
     },
   });
+
+  return {
+    provide: {
+      apiFetch,
+    },
+  };
 });
